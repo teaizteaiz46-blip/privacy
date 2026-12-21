@@ -149,28 +149,83 @@
   </footer>
 </main>
 <script>
-  // داخل الإنستغرام (والتطبيقات الثانية) الزر يفتح تطبيق Google Play مباشرة على أندرويد،
-  // وإذا ما انفتح خلال ثانية ونص يروح لصفحة المتجر بالمتصفح
+  // 1) عداد: يسجل الدخول وضغطة زر التحميل (نوع الجهاز + من وين جاي + رقم عشوائي للزائر، بلا أي معلومة شخصية)
+  // 2) داخل الإنستغرام (والتطبيقات الثانية) الزر يفتح تطبيق Google Play مباشرة على أندرويد،
+  //    وإذا ما انفتح خلال ثانية ونص يروح لصفحة المتجر بالمتصفح
   (function () {
+    var SB = "https://pajxormplmloivyankji.supabase.co/rest/v1/rpc/";
+    var KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBhanhvcm1wbG1sb2l2eWFua2ppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0ODQ3OTksImV4cCI6MjA3NjA2MDc5OX0.eEPB_Gt5HywU9oGNXLpSNc4IA7CTTL7CX-EMKDE3yec";
+    var ua = navigator.userAgent || "";
+    var device = /Android/i.test(ua) ? "android"
+      : (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? "ios" : "desktop";
+
+    function detectSource() {
+      var m = /[?&](?:s|utm_source)=([a-z]+)/i.exec(location.search);
+      if (m) return m[1].toLowerCase();
+      if (/Instagram/i.test(ua)) return "instagram";
+      if (/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) return "facebook";
+      if (/musical_ly|TikTok|Bytedance/i.test(ua)) return "tiktok";
+      if (/Snapchat/i.test(ua)) return "snapchat";
+      if (/Telegram/i.test(ua)) return "telegram";
+      if (/WhatsApp/i.test(ua)) return "whatsapp";
+      var r = document.referrer || "";
+      if (!r || r.indexOf(location.hostname) >= 0) return "direct";
+      if (/instagram\./i.test(r)) return "instagram";
+      if (/facebook\.|fb\.com|fb\.me/i.test(r)) return "facebook";
+      if (/tiktok\./i.test(r)) return "tiktok";
+      if (/youtube\.|youtu\.be/i.test(r)) return "youtube";
+      if (/t\.me|telegram\./i.test(r)) return "telegram";
+      if (/google\./i.test(r)) return "google";
+      return "other";
+    }
+    var source = detectSource();
+
+    var vid = null;
+    try {
+      vid = localStorage.getItem("sl_vid");
+      if (!vid) { vid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem("sl_vid", vid); }
+    } catch (e) {}
+    if (!vid) vid = "s" + Math.random().toString(36).slice(2, 12);
+
+    function log(ev) {
+      try {
+        return fetch(SB + "snake_link_log", {
+          method: "POST", keepalive: true,
+          headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_event: ev, p_device: device, p_source: source, p_visitor: vid })
+        }).catch(function () {});
+      } catch (e) { return Promise.resolve(); }
+    }
+    log("visit");
+
     var pkg = "com.azax.clashsnake";
-    var ref = "utm_source%3Dinstagram%26utm_medium%3Dbio";
+    var ref = "utm_source%3D" + encodeURIComponent(source) + "%26utm_medium%3Dbio";
     var web = "https://play.google.com/store/apps/details?id=" + pkg + "&referrer=" + ref;
-    var android = /Android/i.test(navigator.userAgent);
-    if (!android) return;
     var intent = "intent://details?id=" + pkg + "&referrer=" + ref +
       "#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
+
     var links = document.querySelectorAll(".js-play");
     for (var i = 0; i < links.length; i++) {
+      links[i].href = web;
       links[i].addEventListener("click", function (e) {
         e.preventDefault();
-        var left = false;
-        var onHide = function () { left = true; };
-        document.addEventListener("visibilitychange", onHide, { once: true });
-        window.addEventListener("pagehide", onHide, { once: true });
-        window.location.href = intent;
-        setTimeout(function () {
-          if (!left && document.visibilityState === "visible") window.location.href = web;
-        }, 1500);
+        var sent = log("click");
+        if (device === "android") {
+          var left = false;
+          var onHide = function () { left = true; };
+          document.addEventListener("visibilitychange", onHide, { once: true });
+          window.addEventListener("pagehide", onHide, { once: true });
+          window.location.href = intent;
+          setTimeout(function () {
+            if (!left && document.visibilityState === "visible") window.location.href = web;
+          }, 1500);
+        } else {
+          // نخلي التسجيل يوصل قبل ما نطلع من الصفحة
+          var gone = false;
+          var go = function () { if (!gone) { gone = true; window.location.href = web; } };
+          sent.then(go, go);
+          setTimeout(go, 700);
+        }
       });
     }
   })();
