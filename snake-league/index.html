@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snake League – Free on Google Play</title>
+<meta name="description" content="Snake League: grow your snake, battle 20 snakes in Battle Royale, unlock mythic skins and climb from Bronze to Master. Free on Google Play.">
+<meta property="og:title" content="Snake League – Free on Google Play">
+<meta property="og:description" content="Grow, battle and become the #1 snake. 20-snake Battle Royale, mythic skins with special powers, leagues from Bronze to Master.">
+<meta property="og:image" content="https://teaizteaiz46-blip.github.io/privacy/snake-league/img/royale.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#060A18">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<style>
+  :root {
+    --bg1: #0C183A; --bg2: #04070F; --text: #EEF3FF; --muted: #A9B4D0;
+    --green: #2EE57A; --cyan: #00E5FF; --gold: #FFC83D; --line: rgba(255,255,255,.10);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  html { background: #04070F; }
+  body {
+    min-height: 100vh; color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(900px 520px at 50% 18%, rgba(46,229,122,.16), transparent 70%),
+      linear-gradient(180deg, var(--bg1), var(--bg2));
+    overflow-x: hidden;
+  }
+  /* نقشة حراشف سداسية خفيفة، مثل خلفية أيقونة اللعبة */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .22;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0L56 16v32L28 64 0 48V16zM28 64v33M0 48L-28 64M56 48l28 16' fill='none' stroke='%233A6AB8' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-size: 56px 97px;
+    mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+  }
+  main { position: relative; max-width: 720px; margin: 0 auto; padding: 40px 18px 40px; text-align: center; }
+
+  .logo-wrap { position: relative; width: 210px; height: 210px; margin: 6px auto 10px; }
+  .logo-wrap::before {
+    content: ""; position: absolute; inset: -30px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(46,229,122,.38), transparent 65%);
+    animation: breathe 2.8s ease-in-out infinite;
+  }
+  .ring {
+    position: absolute; inset: -8px; border-radius: 50%;
+    border: 3px solid transparent;
+    background: conic-gradient(from 0deg, transparent 0 55%, rgba(0,229,255,.9) 100%) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: spin 3.2s linear infinite;
+  }
+  .ring.thin { animation: none; background: none; border: 1px solid rgba(255,255,255,.12); -webkit-mask: none; mask: none; }
+  .logo { position: relative; width: 100%; height: 100%; object-fit: contain; animation: float 3.4s ease-in-out infinite; }
+
+  h1 {
+    margin: 22px 0 6px; font-size: clamp(38px, 10vw, 60px); letter-spacing: .12em; line-height: 1.05; font-weight: 900;
+    background: linear-gradient(180deg, #FFFFFF 30%, #9CFFC4); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(46,229,122,.25));
+  }
+  .tag { margin: 0 auto 26px; max-width: 460px; color: var(--muted); font-size: 18px; }
+
+  .cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+    width: min(100%, 380px); padding: 18px 26px; border-radius: 999px;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    color: #04210F; font-weight: 900; font-size: 19px; letter-spacing: .04em; text-decoration: none;
+    box-shadow: 0 10px 30px rgba(0,229,255,.28), inset 0 1px 0 rgba(255,255,255,.45);
+    position: relative; overflow: hidden;
+  }
+  .cta::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 70px; left: -90px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+    transform: skewX(-20deg); animation: shine 2.6s ease-in-out infinite;
+  }
+  .cta svg { width: 24px; height: 24px; flex: none; }
+  .cta:active { transform: scale(.98); }
+  .sub { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+  .sub strong { color: var(--text); }
+
+  .features { list-style: none; padding: 0; margin: 34px auto 0; max-width: 520px; display: grid; gap: 10px; text-align: left; }
+  .features li {
+    display: flex; gap: 12px; align-items: flex-start; padding: 13px 16px; border-radius: 14px;
+    background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--muted);
+  }
+  .features b { color: var(--text); }
+  .features .i { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 15px;
+    background: linear-gradient(135deg, rgba(46,229,122,.25), rgba(0,229,255,.25)); }
+
+  .shots { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 30px -18px 0; padding: 4px 18px 12px; }
+  .shots img {
+    flex: none; width: 82%; max-width: 520px; aspect-ratio: 16/9; object-fit: cover; border-radius: 14px;
+    border: 1px solid var(--line); scroll-snap-align: center; box-shadow: 0 10px 28px rgba(0,0,0,.45);
+  }
+  .cta.second { margin-top: 26px; }
+  .help { margin: 26px auto 0; max-width: 460px; font-size: 13px; color: var(--muted); }
+  footer { margin-top: 30px; font-size: 13px; color: var(--muted); }
+  footer a { color: var(--muted); }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+  @keyframes breathe { 0%,100% { opacity: .75; transform: scale(1) } 50% { opacity: 1; transform: scale(1.06) } }
+  @keyframes shine { 0% { left: -90px } 45%,100% { left: 110% } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo-wrap">
+    <div class="ring thin"></div>
+    <div class="ring"></div>
+    <img class="logo" src="img/logo.png" alt="Snake League logo" width="210" height="210">
+  </div>
+
+  <h1>SNAKE LEAGUE</h1>
+  <p class="tag">Grow, battle and become the #1 snake. Free to play.</p>
+
+  <a class="cta js-play" href="https://play.google.com/store/apps/details?id=com.azax.clashsnake&amp;referrer=utm_source%3Dinstagram%26utm_medium%3Dbio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.6v16.8c0 .8.9 1.3 1.6.9l14-8.4c.7-.4.7-1.4 0-1.8l-14-8.4C5.9 2.3 5 2.8 5 3.6z"/></svg>
+    GET IT ON GOOGLE PLAY
+  </a>
+  <p class="sub"><strong>Android</strong> · iPhone version coming soon</p>
+
+  <ul class="features">
+    <li><span class="i">👑</span><span><b>Battle Royale with 20 snakes.</b> Stay inside the shrinking zone and be the last snake alive.</span></li>
+    <li><span class="i">🐉</span><span><b>Mythic skins with special powers.</b> Dragon Lord's Dragon Rage, Black Hole that pulls in all food, and Phantom that passes through snakes.</span></li>
+    <li><span class="i">🏆</span><span><b>Leagues from Bronze to Master,</b> global leaderboards and 58 achievements with titles.</span></li>
+    <li><span class="i">🎁</span><span><b>A free lucky wheel spin every day</b> and a 7-day reward box.</span></li>
+  </ul>
+
+  <div class="shots" aria-label="Screenshots">
+    <img src="img/royale.jpg" alt="Battle Royale match with many snakes" loading="lazy">
+    <img src="img/skins.jpg" alt="Mythic and legendary skins" loading="lazy">
+    <img src="img/match.jpg" alt="Battle Royale lobby with 20 snakes" loading="lazy">
+    <img src="img/ranks.jpg" alt="Royale ranks from Bronze to Master" loading="lazy">
+  </div>
+
+  <a class="cta second js-play" href="https://play.google.com/store/apps/details?id=com.azax.clashsnake&amp;referrer=utm_source%3Dinstagram%26utm_medium%3Dbio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.6v16.8c0 .8.9 1.3 1.6.9l14-8.4c.7-.4.7-1.4 0-1.8l-14-8.4C5.9 2.3 5 2.8 5 3.6z"/></svg>
+    DOWNLOAD FREE
+  </a>
+
+  <p class="help">Button not opening? Tap the ⋮ menu at the top of this page and choose <b>Open in browser</b>, then tap the button again.</p>
+
+  <footer>
+    © Azax · <a href="../clash-snake/">Privacy Policy</a> · <a href="../clash-snake/support/">Support</a>
+  </footer>
+</main>
+<script>
+  // داخل الإنستغرام (والتطبيقات الثانية) الزر يفتح تطبيق Google Play مباشرة على أندرويد،
+  // وإذا ما انفتح خلال ثانية ونص يروح لصفحة المتجر بالمتصفح
+  (function () {
+    var pkg = "com.azax.clashsnake";
+    var ref = "utm_source%3Dinstagram%26utm_medium%3Dbio";
+    var web = "https://play.google.com/store/apps/details?id=" + pkg + "&referrer=" + ref;
+    var android = /Android/i.test(navigator.userAgent);
+    if (!android) return;
+    var intent = "intent://details?id=" + pkg + "&referrer=" + ref +
+      "#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
+    var links = document.querySelectorAll(".js-play");
+    for (var i = 0; i < links.length; i++) {
+      links[i].addEventListener("click", function (e) {
+        e.preventDefault();
+        var left = false;
+        var onHide = function () { left = true; };
+        document.addEventListener("visibilitychange", onHide, { once: true });
+        window.addEventListener("pagehide", onHide, { once: true });
+        window.location.href = intent;
+        setTimeout(function () {
+          if (!left && document.visibilityState === "visible") window.location.href = web;
+        }, 1500);
+      });
+    }
+  })();
+</script>
+</body>
+</html>
